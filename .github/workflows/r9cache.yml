@@ -1,0 +1,13 @@
+name: r9cache
+on: [deployment, release, workflow_dispatch]
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "R9CACHE ref=$GITHUB_REF sha=$GITHUB_SHA event=$GITHUB_EVENT_NAME"
+          mkdir -p p && echo poison > p/x
+      - uses: actions/cache/save@v4
+        with:
+          path: p
+          key: r9-poison-${{ github.event_name }}-${{ github.run_id }}

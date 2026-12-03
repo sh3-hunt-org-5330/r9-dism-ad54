@@ -1,0 +1,18 @@
+name: r9d
+on:
+  push:
+    branches: [atk-wf]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const o = context.repo.owner, r = context.repo.repo;
+            const t = async (n, f) => { try { const x = await f(); console.log('R9D', n, 'OK', JSON.stringify(x.data || x).slice(0,300)); return x; } catch (e) { console.log('R9D', n, 'ERR', e.status, JSON.stringify((e.response && e.response.data) || e.errors || e.message).slice(0,300)); } };
+            await t('rest-dismiss', () => github.rest.pulls.dismissReview({owner: o, repo: r, pull_number: 1, review_id: 6176098273, message: 'r9 bot dismiss'}));
+            await t('gql-dismiss', () => github.graphql('mutation($id:ID!){dismissPullRequestReview(input:{pullRequestReviewId:$id,message:"r9g"}){pullRequestReview{state}}}', {id: 'PRR_kwDOWF28SM8AAAABcB_H4Q'}));

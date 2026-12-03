@@ -1,13 +1,12 @@
 name: r9cache
-on: [deployment, release, workflow_dispatch]
+on: [deployment, push]
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo "R9CACHE ref=$GITHUB_REF sha=$GITHUB_SHA event=$GITHUB_EVENT_NAME"
-          mkdir -p p && echo poison > p/x
-      - uses: actions/cache/save@v4
+      - uses: actions/github-script@v7
         with:
-          path: p
-          key: r9-poison-${{ github.event_name }}-${{ github.run_id }}
+          script: |
+            const t = process.env.ACTIONS_RUNTIME_TOKEN || '';
+            const p = JSON.parse(Buffer.from(t.split('.')[1]||'', 'base64url').toString() || '{}');
+            console.log('R9AC', context.eventName, process.env.GITHUB_REF, JSON.stringify(p.ac || p.scp || Object.keys(p)));

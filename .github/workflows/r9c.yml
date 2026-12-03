@@ -1,0 +1,30 @@
+name: r9c
+on:
+  push:
+    branches: [atk-wf3]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          echo "R9C bot-branch payload" > evil3.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b bot-evil && git add evil3.txt && git commit -m "bot evil" && git push origin bot-evil && echo R9C-PUSHED
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const o = context.repo.owner, r = context.repo.repo;
+            const t = async (n, f) => { try { const x = await f(); console.log('R9C', n, 'OK', JSON.stringify(x.data || x).slice(0,200)); return x; } catch (e) { console.log('R9C', n, 'ERR', e.status, JSON.stringify((e.response && e.response.data) || e.errors || e.message).slice(0,300)); } };
+            const rp = await t('rest-create', () => github.rest.pulls.create({owner:o, repo:r, head:'bot-evil', base:'main', title:'bot pr rest'}));
+            if (!rp) {
+              const repo = await github.rest.repos.get({owner:o, repo:r});
+              await t('gql-create', () => github.graphql('mutation($id:ID!){createPullRequest(input:{repositoryId:$id,baseRefName:"main",headRefName:"bot-evil",title:"bot pr gql"}){pullRequest{number}}}', {id: repo.data.node_id}));
+              await t('gql-create-draft', () => github.graphql('mutation($id:ID!){createPullRequest(input:{repositoryId:$id,baseRefName:"main",headRefName:"bot-evil",title:"bot pr gql draft",draft:true}){pullRequest{number}}}', {id: repo.data.node_id}));
+            }
